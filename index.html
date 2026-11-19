@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Study & Dragons</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- START MODAL -->
+<div id="startModal" class="modal">
+  <div class="modal-box parchment">
+    <h2>⚔️ STUDY & DRAGONS</h2>
+    <p>Adını gir ve sınıfını seç:</p>
+    <input id="nameInput" placeholder="Karakter adı">
+
+    <select id="classSelect">
+      <option value="">Sınıf Seç</option>
+      <option value="Paladin">Paladin</option>
+      <option value="Ranger">Ranger</option>
+      <option value="Rogue">Rogue</option>
+      <option value="Wizard">Wizard</option>
+      <option value="Bard">Bard</option>
+      <option value="Barbarian">Barbarian</option>
+      <option value="Witcher">Witcher</option>
+      <option value="Cowboy">Cowboy</option>
+      <option value="Hitman">Hitman</option>
+    </select>
+
+    <button id="startBtn">Çalışmaya Başla</button>
+  </div>
+</div>
+
+<!-- 🔥 LEVEL UP OVERLAY -->
+<div id="levelUpOverlay" class="overlay hidden">
+  <div class="overlay-box parchment glow-gold">
+    <h2>🎉 LEVEL UP!</h2>
+    <p>Yeni Seviye: <span id="overlayLevel"></span></p>
+  </div>
+</div>
+
+<!-- ✨ ITEM / REWARD POPUP -->
+<div id="rewardOverlay" class="overlay hidden">
+  <div class="overlay-box parchment glow-blue">
+    <h2 id="rewardTitle"></h2>
+    <p id="rewardDesc"></p>
+  </div>
+</div>
+
+<!-- 🔁 RESET MODAL -->
+<div id="resetModal" class="modal hidden">
+  <div class="modal-box parchment">
+    <h3>⚠️ Karakteri Sıfırla</h3>
+    <p>Tüm ilerleme silinecek. Emin misin?</p>
+    <button id="confirmResetBtn">Evet, Sıfırla</button>
+    <button id="cancelResetBtn">Vazgeç</button>
+  </div>
+</div>
+
+<!-- 💾 SAVE / LOAD MODAL -->
+<div id="saveLoadModal" class="modal hidden">
+  <div class="modal-box parchment">
+    <h3>💾 Save / Load</h3>
+    <button id="exportSaveBtn">Save Export</button>
+    <textarea id="saveDataArea" placeholder="Save kodu buraya yapıştır..." style="width:100%;height:80px;margin:6px 0;"></textarea>
+    <button id="importSaveBtn">Load Import</button>
+    <br><br>
+    <button id="closeSaveLoadBtn">Kapat</button>
+  </div>
+</div>
+
+<!-- 🎒 INVENTORY MODAL -->
+<div id="inventoryModal" class="modal hidden">
+  <div class="modal-box parchment inventory-box">
+    <h3>🎒 Inventory</h3>
+    <div id="inventoryGrid" class="inventory-grid"></div>
+    <button id="closeInventoryBtn">Kapat</button>
+  </div>
+</div>
+
+<!-- 🧾 SHOP COMPARE TOOLTIP -->
+<div id="compareTooltip" class="compare-tooltip hidden"></div>
+
+<header>
+  STUDY & DRAGONS
+  <button id="openInventoryBtn" class="inventory-btn">🎒 Inventory</button>
+</header>
+
+<div class="app">
+
+  <!-- CHARACTER PANEL -->
+  <div class="panel parchment character-panel">
+    <h3>🧙 Karakter</h3>
+
+    <!-- 🔥 AVATAR + SLOT GRID -->
+    <div class="avatar-grid">
+      <!-- SOL -->
+      <div class="slot helmet" id="slotHelmet"></div>
+      <div class="slot chest" id="slotChest"></div>
+      <div class="slot legs" id="slotLegs"></div>
+
+      <!-- SAĞ -->
+      <div class="slot gloves" id="slotGloves"></div>
+      <div class="slot boots" id="slotBoots"></div>
+      <div class="slot weapon" id="slotWeapon"></div>
+
+      <!-- ORTA -->
+      <div class="avatar-box avatar-center layered-avatar" id="avatarBox">
+        <img id="avatarBase" class="layer">
+      </div>
+
+      <!-- ALT -->
+      <div class="slot amulet" id="slotAmulet"></div>
+      <div class="slot secondary" id="slotSecondary"></div>
+    </div>
+
+    <div class="char-info">
+      <div><strong>İsim:</strong> <span id="charName"></span></div>
+      <div><strong>Sınıf:</strong> <span id="charClass"></span></div>
+      <div><strong>Level:</strong> <span id="level">1</span></div>
+    </div>
+
+    <div class="bar">
+      <div id="levelBar" class="fill"></div>
+    </div>
+
+    <h4>📊 Statlar</h4>
+    <div class="stats">
+      <div>STR: <span id="statSTR"></span></div>
+      <div>AGI: <span id="statAGI"></span></div>
+      <div>INT: <span id="statINT"></span></div>
+      <div>VIT: <span id="statVIT"></span></div>
+      <div>LUCK: <span id="statLUCK"></span></div>
+    </div>
+
+    <h4>⚔️ Ekipman</h4>
+    <div class="equipment">
+      <div>Kask: <span id="eqHelmet">None</span></div>
+      <div>Göğüslük: <span id="eqChest">None</span></div>
+      <div>Pantolon: <span id="eqLegs">None</span></div>
+      <div>Eldiven: <span id="eqGloves">None</span></div>
+      <div>Bot: <span id="eqBoots">None</span></div>
+      <div>Silah: <span id="eqWeapon">None</span></div>
+      <div>İkincil: <span id="eqSecondary">None</span></div>
+      <div>Madalyon: <span id="eqAmulet">None</span></div>
+    </div>
+
+    <!-- 🔘 CHARACTER BUTTONS -->
+    <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button id="resetCharBtn">🔁 Reset</button>
+      <button id="saveLoadBtn">💾 Save / Load</button>
+    </div>
+  </div>
+
+  <!-- CENTER PANEL -->
+  <div class="panel parchment center-panel">
+
+    <!-- XP -->
+    <h3>📜 XP</h3>
+    <div class="bar"><div id="xpBar" class="fill blue"></div></div>
+    <p>Cüzdan XP: <span id="xpText">0</span></p>
+
+    <!-- FREE STUDY -->
+    <h3>🔥 Serbest Çalışma</h3>
+    <div class="free-row">
+      <input id="freeMinutes" type="number" placeholder="Dakika">
+      <button id="freeStudyBtn">XP Kazan</button>
+    </div>
+
+    <!-- TASKS -->
+    <h3>🎯 Görevler</h3>
+    <div class="task-input-row">
+      <input id="taskSubject" placeholder="Ders">
+      <select id="taskType">
+        <option value="Test">Test</option>
+        <option value="Video">Video</option>
+        <option value="Konu">Konu</option>
+      </select>
+      <input id="taskMinutes" type="number" placeholder="dk">
+      <button id="addTaskBtn">+</button>
+    </div>
+
+    <div id="taskList"></div>
+
+    <!-- YENİ SKILL TREE -->
+    <h3 style="margin-top:20px;">🌳 Yetenek Ağacı</h3>
+    <div id="skillTreeList" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+  </div>
+
+  <!-- SHOP PANEL -->
+  <div class="panel parchment shop-panel">
+    <h3>🛒 Mağaza</h3>
+
+    <div class="shop-tabs">
+      <button class="shop-tab active" data-slot="helmet">Kask</button>
+      <button class="shop-tab" data-slot="chest">Göğüslük</button>
+      <button class="shop-tab" data-slot="legs">Pantolon</button>
+      <button class="shop-tab" data-slot="gloves">Eldiven</button>
+      <button class="shop-tab" data-slot="boots">Bot</button>
+      <button class="shop-tab" data-slot="weapon">Silah</button>
+      <button class="shop-tab" data-slot="secondaryWeapon">İkincil</button>
+      <button class="shop-tab" data-slot="amulet">Madalyon</button>
+    </div>
+
+    <div id="shopList"></div>
+
+    <h3>☕ Ödüller</h3>
+    <div id="rewardList"></div>
+  </div>
+
+  <!-- HISTORY PANEL -->
+  <div class="panel parchment history-panel">
+    <h3>📖 Geçmiş</h3>
+    <div id="historyList"></div>
+  </div>
+
+</div>
+
+<!-- 🐉 BOSS FIGHT MODAL -->
+<div id="bossModal" class="modal hidden">
+  <div class="modal-box parchment" style="width:380px;">
+    <h3 id="bossTitle"></h3>
+    <img id="bossImg" style="width:140px;margin:10px auto;display:block;">
+    <p id="bossStory" style="font-size:12px;"></p>
+
+    <div style="margin:6px 0;">Boss HP: <span id="bossHPText"></span></div>
+    <div class="bar"><div id="bossHPBar" class="fill"></div></div>
+
+    <div style="margin:6px 0;">Your HP: <span id="playerHPText"></span></div>
+    <div class="bar"><div id="playerHPBar" class="fill blue"></div></div>
+
+    <!-- SKILL EKRANI -->
+    <div style="margin-top:10px;">
+      <div id="combatSkillsGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button id="attackBtn">⚔️ Normal Attack</button>
+        <button id="defendBtn">🛡️ Defend</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
