@@ -219,5 +219,6 @@ button:hover {
 
 /* ---------- STORY / BOSS EFFECTS ---------- */
 .story-btn { position: fixed; bottom: 120px; right: 20px; padding: 10px 16px; border-radius: 10px; background: #7b3cff; color: white; border: none; font-weight: bold; cursor: pointer; z-index: 1000; }
+.story-btn.hidden { display: none !important; }
 .boss-img { width: 120px; height: 120px; object-fit: contain; margin: 8px auto 12px; display: block; filter: drop-shadow(0 0 6px red); }
 #bossModal img { border-radius: 10px; box-shadow: 0 0 12px rgba(200,100,40,.8); }
